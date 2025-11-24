@@ -1,0 +1,790 @@
+services:
+  gateway:
+    build: ./services/api-gateway
+    ports:
+      - "${API_GATEWAY_PORT:-3000}:3000"
+    environment:
+      # Server
+      - API_PORT=3000
+      - API_URL=http://localhost
+      - NODE_ENV=development
+      - GATEWAY_TIMEOUT_MS=8000
+      - JWT_SECRET=jotadobleuvete1234567890123456XX
+      # Frontend
+      - FRONTEND_URL=http://localhost:4200
+      # Service Registry (URLs de los microservicios)
+      - USER_SERVICE_URL=http://user-service:3001
+      - ACCOUNT_SERVICE_URL=http://account-service:3002
+      - OPPORTUNITY_SERVICE_URL=http://opportunity-service:3003
+      - AUDIT_SERVICE_URL=http://audit-service:3004
+      - NOTIFICATION_SERVICE_URL=http://notification-service:3005
+      # Service Registry Admin (URLs de los microservicios para admins)
+      - USER_SERVICE_ADMIN_URL=http://user-service-admin:3001
+      - ACCOUNT_SERVICE_ADMIN_URL=http://account-service-admin:3002
+      - OPPORTUNITY_SERVICE_ADMIN_URL=http://opportunity-service-admin:3003
+      # New Relic
+      - NEW_RELIC_LICENSE_KEY=547ac9e1f1928bdeba3cc4b71a427d35FFFFNRAL
+      - NEW_RELIC_APP_NAME=API-Gateway
+      - NEW_RELIC_LOG_LEVEL=info
+    depends_on:
+      - user-service
+      - account-service
+      - opportunity-service
+      - audit-service
+      - notification-service
+      - user-service-admin
+      - account-service-admin
+      - opportunity-service-admin
+    networks:
+      - microservices-net
+
+  user-service:
+    build:
+      context: ./services/user-service
+      dockerfile: Dockerfile
+    ports:
+      - "${USER_SERVICE_PORT:-3001}:3001"
+    environment:
+      # Server
+      - API_PORT=3001
+      - NODE_ENV=development
+      # Database
+      - DB_HOST=user-db
+      - DB_PORT=3306
+      - DB_NAME=user_service_db
+      - DB_USER=root
+      - DB_PASSWORD=password
+      # JWT
+      - JWT_SECRET=jotadobleuvete1234567890123456XX
+      # Bcrypt
+      - BCRYPT_SALT_ROUNDS=10
+      # Frontend
+      - FRONTEND_URL=http://localhost:4200
+      # Email (para invitaciones)
+      - EMAIL_USER=ortsap2025@gmail.com
+      - EMAIL_PASS=ootzuajhuatmnrkn
+      # Desarrollo (LocalStack):
+      - AWS_ENDPOINT_URL=http://localstack:4566
+      - AWS_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      # Producción (AWS SQS real):
+      # - AWS_REGION=us-east-1
+      # NO definir AWS_ENDPOINT_URL
+      # Las credenciales vienen del IAM Role
+      # New Relic
+      - NEW_RELIC_LICENSE_KEY=547ac9e1f1928bdeba3cc4b71a427d35FFFFNRAL
+      - NEW_RELIC_APP_NAME=User-Service
+      - NEW_RELIC_LOG_LEVEL=info
+    depends_on:
+      user-db:
+        condition: service_healthy
+      localstack:
+        condition: service_healthy
+    networks:
+      - microservices-net
+
+  user-service-admin:
+    build:
+      context: ./services/user-service
+      dockerfile: Dockerfile
+    ports:
+      - "${USER_SERVICE_ADMIN_PORT:-3011}:3001"
+    environment:
+      # Server
+      - API_PORT=3001
+      - NODE_ENV=development
+      # Database
+      - DB_HOST=user-db
+      - DB_PORT=3306
+      - DB_NAME=user_service_db
+      - DB_USER=root
+      - DB_PASSWORD=password
+      # JWT
+      - JWT_SECRET=jotadobleuvete1234567890123456XX
+      # Bcrypt
+      - BCRYPT_SALT_ROUNDS=10
+      # Frontend
+      - FRONTEND_URL=http://localhost:4200
+      # Email (para invitaciones)
+      - EMAIL_USER=ortsap2025@gmail.com
+      - EMAIL_PASS=ootzuajhuatmnrkn
+      # Desarrollo (LocalStack):
+      - AWS_ENDPOINT_URL=http://localstack:4566
+      - AWS_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      # Producción (AWS SQS real):
+      # - AWS_REGION=us-east-1
+      # NO definir AWS_ENDPOINT_URL
+      # Las credenciales vienen del IAM Role
+      # New Relic
+      - NEW_RELIC_LICENSE_KEY=547ac9e1f1928bdeba3cc4b71a427d35FFFFNRAL
+      - NEW_RELIC_APP_NAME=User-Service-Admin
+      - NEW_RELIC_LOG_LEVEL=info
+    depends_on:
+      user-service:
+        condition: service_started
+      user-db:
+        condition: service_healthy
+      localstack:
+        condition: service_healthy
+    networks:
+      - microservices-net
+
+  user-db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: user_service_db
+    ports:
+      - "${USER_DB_PORT:-3307}:3306"
+    volumes:
+      - user-db-data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-ppassword"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - microservices-net
+
+  account-service:
+    build: ./services/account-service
+    ports:
+      - "${ACCOUNT_SERVICE_PORT:-3002}:3002"
+    environment:
+      # Server
+      - API_PORT=3002
+      - NODE_ENV=development
+      # Database
+      - DB_HOST=account-db
+      - DB_PORT=3306
+      - DB_NAME=account_service_db
+      - DB_USER=root
+      - DB_PASSWORD=password
+      # JWT
+      - JWT_SECRET=jotadobleuvete1234567890123456XX
+      # User Service (para obtener réplicas si solo se envía ID)
+      - USER_SERVICE_URL=http://user-service:3001
+      - OPPORTUNITY_SERVICE_URL=http://opportunity-service:3003
+      - INTER_SERVICE_TOKEN=servicetoken
+      # Queue Polling
+      - QUEUE_POLL_INTERVAL=5000
+      # Desarrollo (LocalStack):
+      - AWS_ENDPOINT_URL=http://localstack:4566
+      - AWS_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      # Producción (AWS SQS real):
+      # - AWS_REGION=us-east-1
+      # NO definir AWS_ENDPOINT_URL
+      # Las credenciales vienen del IAM Role
+      # New Relic
+      - NEW_RELIC_LICENSE_KEY=547ac9e1f1928bdeba3cc4b71a427d35FFFFNRAL
+      - NEW_RELIC_APP_NAME=Account-Service
+      - NEW_RELIC_LOG_LEVEL=info
+    depends_on:
+      account-db:
+        condition: service_healthy
+      user-service:
+        condition: service_started
+      localstack:
+        condition: service_healthy
+    networks:
+      - microservices-net
+
+  account-service-worker:
+    build:
+      context: ./services/account-service
+      dockerfile: Dockerfile.worker
+    environment:
+      # Database
+      - DB_HOST=account-db
+      - DB_PORT=3306
+      - DB_NAME=account_service_db
+      - DB_USER=root
+      - DB_PASSWORD=password
+      - SKIP_DB_SYNC=true
+      # User Service (para obtener réplicas si solo se envía ID)
+      - USER_SERVICE_URL=http://user-service:3001
+      - INTER_SERVICE_TOKEN=servicetoken
+      # Queue Polling
+      - QUEUE_POLL_INTERVAL=5000
+      # Desarrollo (LocalStack):
+      - AWS_ENDPOINT_URL=http://localstack:4566
+      - AWS_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+    depends_on:
+      account-service:
+        condition: service_started
+      account-db:
+        condition: service_healthy
+      localstack:
+        condition: service_healthy
+    networks:
+      - microservices-net
+
+  account-service-admin:
+    build: ./services/account-service
+    ports:
+      - "${ACCOUNT_SERVICE_ADMIN_PORT:-3012}:3002"
+    environment:
+      # Server
+      - API_PORT=3002
+      - NODE_ENV=development
+      - SKIP_DB_SYNC=true
+      # Database
+      - DB_HOST=account-db
+      - DB_PORT=3306
+      - DB_NAME=account_service_db
+      - DB_USER=root
+      - DB_PASSWORD=password
+      # JWT
+      - JWT_SECRET=jotadobleuvete1234567890123456XX
+      # User Service (para obtener réplicas si solo se envía ID)
+      - USER_SERVICE_URL=http://user-service:3001
+      - OPPORTUNITY_SERVICE_URL=http://opportunity-service:3003
+      - INTER_SERVICE_TOKEN=servicetoken
+      # Queue Polling
+      - QUEUE_POLL_INTERVAL=5000
+      # Desarrollo (LocalStack):
+      - AWS_ENDPOINT_URL=http://localstack:4566
+      - AWS_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      # Producción (AWS SQS real):
+      # - AWS_REGION=us-east-1
+      # NO definir AWS_ENDPOINT_URL
+      # Las credenciales vienen del IAM Role
+      # New Relic
+      - NEW_RELIC_LICENSE_KEY=547ac9e1f1928bdeba3cc4b71a427d35FFFFNRAL
+      - NEW_RELIC_APP_NAME=Account-Service-Admin
+      - NEW_RELIC_LOG_LEVEL=info
+    depends_on:
+      account-service:
+        condition: service_started
+      account-db:
+        condition: service_healthy
+      user-service:
+        condition: service_started
+      localstack:
+        condition: service_healthy
+    networks:
+      - microservices-net
+
+  account-db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: account_service_db
+    ports:
+      - "${ACCOUNT_DB_PORT:-3308}:3306"
+    volumes:
+      - account-db-data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-ppassword"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - microservices-net
+
+  opportunity-service:
+    build: ./services/opportunity-service
+    ports:
+      - "${OPPORTUNITY_SERVICE_PORT:-3003}:3003"
+    environment:
+      # Server
+      - API_PORT=3003
+      - NODE_ENV=development
+      # Database
+      - DB_HOST=opportunity-db
+      - DB_PORT=3306
+      - DB_NAME=opportunity_service_db
+      - DB_USER=root
+      - DB_PASSWORD=password
+      # JWT
+      - JWT_SECRET=jotadobleuvete1234567890123456XX
+      # Services (para obtener réplicas si solo se envía ID)
+      - USER_SERVICE_URL=http://user-service:3001
+      - ACCOUNT_SERVICE_URL=http://account-service:3002
+      - INTER_SERVICE_TOKEN=servicetoken
+      # Queue Polling
+      - QUEUE_POLL_INTERVAL=5000
+      # AWS S3
+      - AWS_REGION=us-east-1
+      - AWS_S3_BUCKET=opportunity-attachments
+      - AWS_ACCESS_KEY_ID=minio
+      - AWS_SECRET_ACCESS_KEY=minio123
+      - USE_MINIO=true
+      - S3_ENDPOINT=http://minio:9000
+      - S3_PUBLIC_ENDPOINT=http://localhost:9001
+      # Desarrollo (LocalStack SNS/SQS):
+      - AWS_ENDPOINT_URL=http://localstack:4566
+      # New Relic
+      - NEW_RELIC_LICENSE_KEY=547ac9e1f1928bdeba3cc4b71a427d35FFFFNRAL
+      - NEW_RELIC_APP_NAME=Opportunity-Service
+      - NEW_RELIC_LOG_LEVEL=info
+    depends_on:
+      opportunity-db:
+        condition: service_healthy
+      user-service:
+        condition: service_started
+      account-service:
+        condition: service_started
+      minio:
+        condition: service_healthy
+      localstack:
+        condition: service_healthy
+    networks:
+      - microservices-net
+
+  notification-service:
+    build: ./services/notification-service
+    ports:
+      - "${NOTIFICATION_SERVICE_PORT:-3005}:3005"
+    environment:
+      # Server
+      - API_PORT=3005
+      - NODE_ENV=development
+      # Database
+      - DB_HOST=notification-db
+      - DB_PORT=3306
+      - DB_NAME=notification_service_db
+      - DB_USER=root
+      - DB_PASSWORD=password
+      # JWT
+      - JWT_SECRET=jotadobleuvete1234567890123456XX
+      # Services (para obtener datos de usuarios y oportunidades)
+      - USER_SERVICE_URL=http://user-service:3001
+      - OPPORTUNITY_SERVICE_URL=http://opportunity-service:3003
+      - INTER_SERVICE_TOKEN=servicetoken
+      # Email
+      - EMAIL_USER=ortsap2025@gmail.com
+      - EMAIL_PASS=ootzuajhuatmnrkn
+      # Queue Polling
+      - QUEUE_POLL_INTERVAL=5000
+      - SQS_WAIT_TIME_SECONDS=20
+      # Desarrollo (LocalStack):
+      - AWS_ENDPOINT_URL=http://localstack:4566
+      - AWS_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      # Producción (AWS SNS/SQS real):
+      # - AWS_REGION=us-east-1
+      # NO definir AWS_ENDPOINT_URL
+      # Las credenciales vienen del IAM Role
+      # New Relic
+      - NEW_RELIC_LICENSE_KEY=547ac9e1f1928bdeba3cc4b71a427d35FFFFNRAL
+      - NEW_RELIC_APP_NAME=Notification-Service
+      - NEW_RELIC_LOG_LEVEL=info
+    depends_on:
+      notification-db:
+        condition: service_healthy
+      user-service:
+        condition: service_started
+      opportunity-service:
+        condition: service_started
+      localstack:
+        condition: service_healthy
+    networks:
+      - microservices-net
+
+  notification-service-worker:
+    build:
+      context: ./services/notification-service
+      dockerfile: Dockerfile.worker
+    environment:
+      # Database
+      - DB_HOST=notification-db
+      - DB_PORT=3306
+      - DB_NAME=notification_service_db
+      - DB_USER=root
+      - DB_PASSWORD=password
+      # Services (para obtener datos de usuarios y oportunidades)
+      - USER_SERVICE_URL=http://user-service:3001
+      - OPPORTUNITY_SERVICE_URL=http://opportunity-service:3003
+      - INTER_SERVICE_TOKEN=servicetoken
+      # Email
+      - EMAIL_USER=ortsap2025@gmail.com
+      - EMAIL_PASS=ootzuajhuatmnrkn
+      # Queue Polling
+      - QUEUE_POLL_INTERVAL=5000
+      - SQS_WAIT_TIME_SECONDS=20
+      # Desarrollo (LocalStack):
+      - AWS_ENDPOINT_URL=http://localstack:4566
+      - AWS_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+    depends_on:
+      notification-service:
+        condition: service_started
+      notification-db:
+        condition: service_healthy
+      user-service:
+        condition: service_started
+      opportunity-service:
+        condition: service_started
+      localstack:
+        condition: service_healthy
+    networks:
+      - microservices-net
+
+  notification-db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: notification_service_db
+    ports:
+      - "${NOTIFICATION_DB_PORT:-3310}:3306"
+    volumes:
+      - notification-db-data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-ppassword"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - microservices-net
+
+  opportunity-service-worker:
+    build:
+      context: ./services/opportunity-service
+      dockerfile: Dockerfile.worker
+    environment:
+      # Database
+      - DB_HOST=opportunity-db
+      - DB_PORT=3306
+      - DB_NAME=opportunity_service_db
+      - DB_USER=root
+      - DB_PASSWORD=password
+      - SKIP_DB_SYNC=true
+      # JWT (para hacer requests a otros servicios)
+      - JWT_SECRET=jotadobleuvete1234567890123456XX
+      # Services (para obtener réplicas si solo se envía ID)
+      - USER_SERVICE_URL=http://user-service:3001
+      - ACCOUNT_SERVICE_URL=http://account-service:3002
+      - INTER_SERVICE_TOKEN=servicetoken
+      # Queue Polling
+      - QUEUE_POLL_INTERVAL=5000
+      # Desarrollo (LocalStack SNS/SQS):
+      - AWS_ENDPOINT_URL=http://localstack:4566
+      - AWS_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+    depends_on:
+      opportunity-service:
+        condition: service_started
+      opportunity-db:
+        condition: service_healthy
+      user-service:
+        condition: service_started
+      account-service:
+        condition: service_started
+      localstack:
+        condition: service_healthy
+    networks:
+      - microservices-net
+
+  opportunity-service-admin:
+    build: ./services/opportunity-service
+    ports:
+      - "${OPPORTUNITY_SERVICE_ADMIN_PORT:-3013}:3003"
+    environment:
+      # Server
+      - API_PORT=3003
+      - NODE_ENV=development
+      - SKIP_DB_SYNC=true
+      # Database
+      - DB_HOST=opportunity-db
+      - DB_PORT=3306
+      - DB_NAME=opportunity_service_db
+      - DB_USER=root
+      - DB_PASSWORD=password
+      # JWT
+      - JWT_SECRET=jotadobleuvete1234567890123456XX
+      # Services (para obtener réplicas si solo se envía ID)
+      - USER_SERVICE_URL=http://user-service:3001
+      - ACCOUNT_SERVICE_URL=http://account-service:3002
+      - INTER_SERVICE_TOKEN=servicetoken
+      # Queue Polling
+      - QUEUE_POLL_INTERVAL=5000
+      # AWS S3
+      - AWS_REGION=us-east-1
+      - AWS_S3_BUCKET=opportunity-attachments
+      - AWS_ACCESS_KEY_ID=minio
+      - AWS_SECRET_ACCESS_KEY=minio123
+      - USE_MINIO=true
+      - S3_ENDPOINT=http://minio:9000
+      - S3_PUBLIC_ENDPOINT=http://localhost:9001
+      # Desarrollo (LocalStack SNS/SQS):
+      - AWS_ENDPOINT_URL=http://localstack:4566
+      # New Relic
+      - NEW_RELIC_LICENSE_KEY=547ac9e1f1928bdeba3cc4b71a427d35FFFFNRAL
+      - NEW_RELIC_APP_NAME=Opportunity-Service-Admin
+      - NEW_RELIC_LOG_LEVEL=info
+    depends_on:
+      opportunity-service:
+        condition: service_started
+      opportunity-db:
+        condition: service_healthy
+      user-service:
+        condition: service_started
+      account-service:
+        condition: service_started
+      minio:
+        condition: service_healthy
+      localstack:
+        condition: service_healthy
+    networks:
+      - microservices-net
+
+  opportunity-db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: opportunity_service_db
+    ports:
+      - "${OPPORTUNITY_DB_PORT:-3309}:3306"
+    volumes:
+      - opportunity-db-data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-ppassword"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - microservices-net
+
+  minio:
+    image: minio/minio:latest
+    environment:
+      MINIO_ROOT_USER: minio
+      MINIO_ROOT_PASSWORD: minio123
+    command: server /data --console-address ":9001"
+    ports:
+      - "${MINIO_API_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - microservices-net
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MC_HOST_minio: http://minio:minio123@minio:9000
+    entrypoint: ["/bin/sh","-c"]
+    command:
+      - |
+        mc mb -p minio/opportunity-attachments || true
+        mc anonymous set download minio/opportunity-attachments || true
+    networks:
+      - microservices-net
+
+  localstack:
+    image: localstack/localstack:latest
+    container_name: localstack
+    ports:
+      - "${LOCALSTACK_PORT:-4566}:4566"
+      - "${LOCALSTACK_EDGE_PORT:-4510}:4510"
+    environment:
+      SERVICES: sqs,sns
+      DEBUG: ${LOCALSTACK_DEBUG:-0}
+      DATA_DIR: /var/lib/localstack
+      AWS_DEFAULT_REGION: ${AWS_REGION:-us-east-1}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-test}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-test}
+      PERSISTENCE: 1
+    volumes:
+      - localstack-data:/var/lib/localstack
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - microservices-net
+
+  localstack-init:
+    image: amazon/aws-cli:latest
+    depends_on:
+      localstack:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://localstack:4566
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        echo "Esperando a que LocalStack esté listo..."
+        sleep 5
+        echo "Creando topics SNS..."
+        aws --endpoint-url=http://localstack:4566 sns create-topic --name user-updates-topic || echo "Topic user-updates-topic ya existe"
+        aws --endpoint-url=http://localstack:4566 sns create-topic --name account-updates-topic || echo "Topic account-updates-topic ya existe"
+        aws --endpoint-url=http://localstack:4566 sns create-topic --name audit-events-topic || echo "Topic audit-events-topic ya existe"
+        aws --endpoint-url=http://localstack:4566 sns create-topic --name opportunity-final-stage-topic || echo "Topic opportunity-final-stage-topic ya existe"
+        echo "Creando colas SQS..."
+        aws --endpoint-url=http://localstack:4566 sqs create-queue --queue-name user-updates-account-service || echo "Cola user-updates-account-service ya existe"
+        aws --endpoint-url=http://localstack:4566 sqs create-queue --queue-name user-updates-opportunity-service || echo "Cola user-updates-opportunity-service ya existe"
+        aws --endpoint-url=http://localstack:4566 sqs create-queue --queue-name account-updates-opportunity-service || echo "Cola account-updates-opportunity-service ya existe"
+        aws --endpoint-url=http://localstack:4566 sqs create-queue --queue-name audit-events-queue || echo "Cola audit-events-queue ya existe"
+        echo "Obteniendo ARNs de topics y colas..."
+        TOPIC_USER_ARN=$$(aws --endpoint-url=http://localstack:4566 sns list-topics --query "Topics[?contains(TopicArn, 'user-updates-topic')].TopicArn" --output text)
+        TOPIC_ACCOUNT_ARN=$$(aws --endpoint-url=http://localstack:4566 sns list-topics --query "Topics[?contains(TopicArn, 'account-updates-topic')].TopicArn" --output text)
+        TOPIC_AUDIT_ARN=$$(aws --endpoint-url=http://localstack:4566 sns list-topics --query "Topics[?contains(TopicArn, 'audit-events-topic')].TopicArn" --output text)
+        QUEUE_ACCOUNT_ARN=$$(aws --endpoint-url=http://localstack:4566 sqs get-queue-attributes --queue-url http://localstack:4566/000000000000/user-updates-account-service --attribute-names QueueArn --query "Attributes.QueueArn" --output text)
+        QUEUE_OPPORTUNITY_USER_ARN=$$(aws --endpoint-url=http://localstack:4566 sqs get-queue-attributes --queue-url http://localstack:4566/000000000000/user-updates-opportunity-service --attribute-names QueueArn --query "Attributes.QueueArn" --output text)
+        QUEUE_OPPORTUNITY_ACCOUNT_ARN=$$(aws --endpoint-url=http://localstack:4566 sqs get-queue-attributes --queue-url http://localstack:4566/000000000000/account-updates-opportunity-service --attribute-names QueueArn --query "Attributes.QueueArn" --output text)
+        QUEUE_AUDIT_ARN=$$(aws --endpoint-url=http://localstack:4566 sqs get-queue-attributes --queue-url http://localstack:4566/000000000000/audit-events-queue --attribute-names QueueArn --query "Attributes.QueueArn" --output text)
+        aws --endpoint-url=http://localstack:4566 sqs create-queue --queue-name opportunity-final-stage-notifications-queue || echo "Cola opportunity-final-stage-notifications-queue ya existe"
+        echo "Obteniendo ARNs de topics y colas..."
+        TOPIC_USER_ARN=$$(aws --endpoint-url=http://localstack:4566 sns list-topics --query "Topics[?contains(TopicArn, 'user-updates-topic')].TopicArn" --output text)
+        TOPIC_ACCOUNT_ARN=$$(aws --endpoint-url=http://localstack:4566 sns list-topics --query "Topics[?contains(TopicArn, 'account-updates-topic')].TopicArn" --output text)
+        TOPIC_OPPORTUNITY_ARN=$$(aws --endpoint-url=http://localstack:4566 sns list-topics --query "Topics[?contains(TopicArn, 'opportunity-final-stage-topic')].TopicArn" --output text)
+        QUEUE_ACCOUNT_ARN=$$(aws --endpoint-url=http://localstack:4566 sqs get-queue-attributes --queue-url http://localstack:4566/000000000000/user-updates-account-service --attribute-names QueueArn --query "Attributes.QueueArn" --output text)
+        QUEUE_OPPORTUNITY_USER_ARN=$$(aws --endpoint-url=http://localstack:4566 sqs get-queue-attributes --queue-url http://localstack:4566/000000000000/user-updates-opportunity-service --attribute-names QueueArn --query "Attributes.QueueArn" --output text)
+        QUEUE_OPPORTUNITY_ACCOUNT_ARN=$$(aws --endpoint-url=http://localstack:4566 sqs get-queue-attributes --queue-url http://localstack:4566/000000000000/account-updates-opportunity-service --attribute-names QueueArn --query "Attributes.QueueArn" --output text)
+        QUEUE_NOTIFICATION_ARN=$$(aws --endpoint-url=http://localstack:4566 sqs get-queue-attributes --queue-url http://localstack:4566/000000000000/opportunity-final-stage-notifications-queue --attribute-names QueueArn --query "Attributes.QueueArn" --output text)
+        echo "Suscribiendo colas a topics..."
+        aws --endpoint-url=http://localstack:4566 sns subscribe --topic-arn "$$TOPIC_USER_ARN" --protocol sqs --notification-endpoint "$$QUEUE_ACCOUNT_ARN" || echo "Suscripción ya existe"
+        aws --endpoint-url=http://localstack:4566 sns subscribe --topic-arn "$$TOPIC_USER_ARN" --protocol sqs --notification-endpoint "$$QUEUE_OPPORTUNITY_USER_ARN" || echo "Suscripción ya existe"
+        aws --endpoint-url=http://localstack:4566 sns subscribe --topic-arn "$$TOPIC_ACCOUNT_ARN" --protocol sqs --notification-endpoint "$$QUEUE_OPPORTUNITY_ACCOUNT_ARN" || echo "Suscripción ya existe"
+        aws --endpoint-url=http://localstack:4566 sns subscribe --topic-arn "$$TOPIC_AUDIT_ARN" --protocol sqs --notification-endpoint "$$QUEUE_AUDIT_ARN" || echo "Suscripción ya existe"
+        aws --endpoint-url=http://localstack:4566 sns subscribe --topic-arn "$$TOPIC_OPPORTUNITY_ARN" --protocol sqs --notification-endpoint "$$QUEUE_NOTIFICATION_ARN" || echo "Suscripción ya existe"
+        echo "Configurando políticas de colas para permitir SNS..."
+        aws --endpoint-url=http://localstack:4566 sqs set-queue-attributes --queue-url http://localstack:4566/000000000000/user-updates-account-service --attributes '{"Policy":"{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"sns.amazonaws.com\"},\"Action\":\"sqs:SendMessage\",\"Resource\":\"*\"}]}"}' || true
+        aws --endpoint-url=http://localstack:4566 sqs set-queue-attributes --queue-url http://localstack:4566/000000000000/user-updates-opportunity-service --attributes '{"Policy":"{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"sns.amazonaws.com\"},\"Action\":\"sqs:SendMessage\",\"Resource\":\"*\"}]}"}' || true
+        aws --endpoint-url=http://localstack:4566 sqs set-queue-attributes --queue-url http://localstack:4566/000000000000/account-updates-opportunity-service --attributes '{"Policy":"{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"sns.amazonaws.com\"},\"Action\":\"sqs:SendMessage\",\"Resource\":\"*\"}]}"}' || true
+        aws --endpoint-url=http://localstack:4566 sqs set-queue-attributes --queue-url http://localstack:4566/000000000000/audit-events-queue --attributes '{"Policy":"{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"sns.amazonaws.com\"},\"Action\":\"sqs:SendMessage\",\"Resource\":\"*\"}]}"}' || true
+        aws --endpoint-url=http://localstack:4566 sqs set-queue-attributes --queue-url http://localstack:4566/000000000000/opportunity-final-stage-notifications-queue --attributes '{"Policy":"{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"sns.amazonaws.com\"},\"Action\":\"sqs:SendMessage\",\"Resource\":\"*\"}]}"}' || true
+        echo "Inicialización completada"
+    networks:
+      - microservices-net
+
+
+  audit-service:
+    build: ./services/audit-service
+    ports:
+      - "${AUDIT_SERVICE_PORT:-3004}:3004"
+    environment:
+      # Server
+      - API_PORT=3004
+      - ASPNETCORE_ENVIRONMENT=Development
+      # Database
+      - ConnectionStrings__DefaultConnection=Host=audit-db;Port=5432;Database=audit_service_db;Username=postgres;Password=password;
+      # JWT
+      - Jwt__Secret=jotadobleuvete1234567890123456XX
+      - Jwt__Issuer=audit-service
+      - Jwt__Audience=microservices
+      # AWS SQS/SNS (LocalStack)
+      - AWS__Region=us-east-1
+      - AWS__EndpointUrl=http://localstack:4566
+      - AWS__AccessKeyId=test
+      - AWS__SecretAccessKey=test
+      - AWS__QueueUrl=http://localstack:4566/000000000000/audit-events-queue  # Cola única compartida
+      # Audit Settings
+      - AuditSettings__PollIntervalMs=5000      # Consume cada 5 segundos
+      - AuditSettings__MaxRetentionDays=730     # Retención de 2 años
+      # New Relic
+      - NEW_RELIC_LICENSE_KEY=547ac9e1f1928bdeba3cc4b71a427d35FFFFNRAL
+      - NEW_RELIC_APP_NAME=Audit-Service
+      - CORECLR_ENABLE_PROFILING=1
+      - CORECLR_PROFILER={36032161-FFC0-4B61-B559-F6C5D41BAE5A}
+      - CORECLR_NEWRELIC_HOME=/usr/local/newrelic-dotnet-agent
+      - CORECLR_PROFILER_PATH=/usr/local/newrelic-dotnet-agent/libNewRelicProfiler.so
+    depends_on:
+      audit-db:
+        condition: service_healthy
+      localstack:
+        condition: service_healthy
+    networks:
+      - microservices-net
+
+  audit-service-worker:
+    build:
+      context: ./services/audit-service
+      dockerfile: Dockerfile.worker
+    environment:
+      # Database
+      - ConnectionStrings__DefaultConnection=Host=audit-db;Port=5432;Database=audit_service_db;Username=postgres;Password=password;
+      # AWS SQS/SNS (LocalStack)
+      - AWS__Region=us-east-1
+      - AWS__EndpointUrl=http://localstack:4566
+      - AWS__AccessKeyId=test
+      - AWS__SecretAccessKey=test
+      - AWS__QueueUrl=http://localstack:4566/000000000000/audit-events-queue
+      # Audit Settings
+      - AuditSettings__PollIntervalMs=5000
+      - AuditSettings__MaxRetentionDays=730
+    depends_on:
+      audit-service:
+        condition: service_started
+      audit-db:
+        condition: service_healthy
+      localstack:
+        condition: service_healthy
+    networks:
+      - microservices-net
+
+  audit-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: audit_service_db
+    ports:
+      - "${AUDIT_DB_PORT:-5433}:5432"
+    volumes:
+      - audit-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - microservices-net
+
+
+  sqs-admin:
+    image: pacovk/sqs-admin:latest
+    container_name: microservices-sqs-admin
+    environment:
+      - SQS_ENDPOINT_URL=http://localstack:4566
+      - SQS_AWS_REGION=us-east-1
+    ports:
+      - "3999:3999"
+    depends_on:
+      - localstack
+    networks:
+      - microservices-net
+
+networks:
+  microservices-net:
+    driver: bridge
+
+volumes:
+  user-db-data:
+  account-db-data:
+  opportunity-db-data:
+  audit-db-data:
+  notification-db-data:
+  minio-data:
+  localstack-data:
