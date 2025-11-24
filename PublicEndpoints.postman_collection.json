@@ -1,0 +1,193 @@
+{
+	"info": {
+		"_postman_id": "b21fbcfe-1368-4811-b128-8bcf9f1213fb",
+		"name": "Public endpoints",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "45703782",
+		"_collection_link": "https://sap888-1206.postman.co/workspace/SAP-Workspace~4f77db94-a365-46b0-8b2e-123683d3a0bd/collection/45703782-b21fbcfe-1368-4811-b128-8bcf9f1213fb?action=share&source=collection_link&creator=45703782"
+	},
+	"item": [
+		{
+			"name": "Local",
+			"item": [
+				{
+					"name": "Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "localhost:3000/health",
+							"host": [
+								"localhost"
+							],
+							"port": "3000",
+							"path": [
+								"health"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Top 3 Accounts ORT",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-api-key",
+								"value": "p7j9jgxzanmzm979v91b"
+							}
+						],
+						"url": {
+							"raw": "localhost:3000/accounts/top",
+							"host": [
+								"localhost"
+							],
+							"port": "3000",
+							"path": [
+								"accounts",
+								"top"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Filter Opportunities ORT",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-api-key",
+								"value": "p7j9jgxzanmzm979v91b"
+							}
+						],
+						"url": {
+							"raw": "localhost:3000/opportunities/range?stage=Venta&startDate=2025-10-01&endDate=2025-10-31",
+							"host": [
+								"localhost"
+							],
+							"port": "3000",
+							"path": [
+								"opportunities",
+								"range"
+							],
+							"query": [
+								{
+									"key": "stage",
+									"value": "Venta"
+								},
+								{
+									"key": "startDate",
+									"value": "2025-10-01"
+								},
+								{
+									"key": "endDate",
+									"value": "2025-10-31"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "AWS",
+			"item": [
+				{
+					"name": "Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://api-gateway-alb-1607004406.us-east-1.elb.amazonaws.com/health",
+							"protocol": "http",
+							"host": [
+								"api-gateway-alb-1607004406",
+								"us-east-1",
+								"elb",
+								"amazonaws",
+								"com"
+							],
+							"path": [
+								"health"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Top 3 Accounts ORT",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-api-key",
+								"value": "p7j9jgxzanmzm979v91b"
+							}
+						],
+						"url": {
+							"raw": "http://api-gateway-alb-1607004406.us-east-1.elb.amazonaws.com/accounts/top",
+							"protocol": "http",
+							"host": [
+								"api-gateway-alb-1607004406",
+								"us-east-1",
+								"elb",
+								"amazonaws",
+								"com"
+							],
+							"path": [
+								"accounts",
+								"top"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Filter Opportunities ORT",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-api-key",
+								"value": "p7j9jgxzanmzm979v91b"
+							}
+						],
+						"url": {
+							"raw": "http://api-gateway-alb-1607004406.us-east-1.elb.amazonaws.com/opportunities/range?stage=Venta&startDate=2025-10-01&endDate=2025-10-31",
+							"protocol": "http",
+							"host": [
+								"api-gateway-alb-1607004406",
+								"us-east-1",
+								"elb",
+								"amazonaws",
+								"com"
+							],
+							"path": [
+								"opportunities",
+								"range"
+							],
+							"query": [
+								{
+									"key": "stage",
+									"value": "Venta"
+								},
+								{
+									"key": "startDate",
+									"value": "2025-10-01"
+								},
+								{
+									"key": "endDate",
+									"value": "2025-10-31"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
