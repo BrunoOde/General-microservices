@@ -1,0 +1,100 @@
+{
+  "family": "opportunity-service-worker",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "taskRoleArn": "arn:aws:iam::811104757854:role/LabRole",
+  "executionRoleArn": "arn:aws:iam::811104757854:role/LabRole",
+  "containerDefinitions": [
+    {
+      "name": "opportunity-service-worker",
+      "image": "811104757854.dkr.ecr.us-east-1.amazonaws.com/opportunity-service-worker:latest",
+      "cpu": 0,
+      "essential": true,
+      "environment": [
+        {
+          "name": "NODE_ENV",
+          "value": "production"
+        },
+        {
+          "name": "DB_HOST",
+          "value": "opportunity-db.cdequc0gepxd.us-east-1.rds.amazonaws.com"
+        },
+        {
+          "name": "DB_PORT",
+          "value": "3306"
+        },
+        {
+          "name": "DB_NAME",
+          "value": "opportunity_service_db"
+        },
+        {
+          "name": "DB_USER",
+          "value": "root"
+        },
+        {
+          "name": "DB_PASSWORD",
+          "value": "password"
+        },
+        {
+          "name": "JWT_SECRET",
+          "value": "jotadobleuvete1234567890123456XX"
+        },
+        {
+          "name": "AWS_REGION",
+          "value": "us-east-1"
+        },
+        {
+          "name": "USER_UPDATES_QUEUE_URL",
+          "value": "https://sqs.us-east-1.amazonaws.com/811104757854/user-updates-opportunity-service"
+        },
+        {
+          "name": "ACCOUNT_UPDATES_QUEUE_URL",
+          "value": "https://sqs.us-east-1.amazonaws.com/811104757854/account-updates-opportunity-service"
+        },
+        {
+          "name": "QUEUE_POLL_INTERVAL",
+          "value": "5000"
+        },
+        {
+          "name": "SKIP_DB_SYNC",
+          "value": "true"
+        },
+        {
+          "name": "NEW_RELIC_APP_NAME",
+          "value": "opportunity-service-worker-prod"
+        },
+        {
+          "name": "NEW_RELIC_LICENSE_KEY",
+          "value": "547ac9e1f1928bdeba3cc4b71a427d35FFFFNRAL"
+        },
+        {
+          "name": "NEW_RELIC_LOG_LEVEL",
+          "value": "info"
+        }
+      ],
+      "environmentFiles": [],
+      "mountPoints": [],
+      "volumesFrom": [],
+      "ulimits": [],
+      "systemControls": [],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/opportunity-service-worker",
+          "awslogs-create-group": "true",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "ecs"
+        },
+        "secretOptions": []
+      }
+    }
+  ],
+  "placementConstraints": [],
+  "runtimePlatform": {
+    "cpuArchitecture": "X86_64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "volumes": []
+}

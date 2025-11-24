@@ -1,0 +1,109 @@
+{
+  "family": "opportunity-service-admin",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "taskRoleArn": "arn:aws:iam::811104757854:role/LabRole",
+  "executionRoleArn": "arn:aws:iam::811104757854:role/LabRole",
+  "containerDefinitions": [
+    {
+      "name": "opportunity-service-admin",
+      "image": "811104757854.dkr.ecr.us-east-1.amazonaws.com/opportunity-service-admin:latest",
+      "cpu": 0,
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 3003,
+          "hostPort": 3003,
+          "protocol": "tcp",
+          "appProtocol": "http",
+          "name": "opportunity-service-admin-3003-tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "API_PORT",
+          "value": "3003"
+        },
+        {
+          "name": "NODE_ENV",
+          "value": "production"
+        },
+        {
+          "name": "DB_HOST",
+          "value": "opportunity-db.cdequc0gepxd.us-east-1.rds.amazonaws.com"
+        },
+        {
+          "name": "DB_PORT",
+          "value": "3306"
+        },
+        {
+          "name": "DB_NAME",
+          "value": "opportunity_service_db"
+        },
+        {
+          "name": "DB_USER",
+          "value": "root"
+        },
+        {
+          "name": "DB_PASSWORD",
+          "value": "password"
+        },
+        {
+          "name": "JWT_SECRET",
+          "value": "jotadobleuvete1234567890123456XX"
+        },
+        {
+          "name": "AWS_REGION",
+          "value": "us-east-1"
+        },
+        {
+          "name": "AWS_S3_BUCKET",
+          "value": "opportunity-attachments-microservices-231665"
+        },
+        {
+          "name": "S3_PUBLIC_ENDPOINT",
+          "value": "https://opportunity-attachments-microservices-231665.s3.us-east-1.amazonaws.com"
+        },
+        {
+          "name": "SKIP_DB_SYNC",
+          "value": "true"
+        },
+        {
+          "name": "NEW_RELIC_APP_NAME",
+          "value": "opportunity-service-admin-prod"
+        },
+        {
+          "name": "NEW_RELIC_LICENSE_KEY",
+          "value": "547ac9e1f1928bdeba3cc4b71a427d35FFFFNRAL"
+        },
+        {
+          "name": "NEW_RELIC_LOG_LEVEL",
+          "value": "info"
+        }
+      ],
+      "environmentFiles": [],
+      "mountPoints": [],
+      "volumesFrom": [],
+      "ulimits": [],
+      "systemControls": [],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/opportunity-service-admin",
+          "awslogs-create-group": "true",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "ecs"
+        },
+        "secretOptions": []
+      }
+    }
+  ],
+  "placementConstraints": [],
+  "runtimePlatform": {
+    "cpuArchitecture": "X86_64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "volumes": []
+}

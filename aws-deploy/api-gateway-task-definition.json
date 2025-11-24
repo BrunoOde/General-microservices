@@ -1,0 +1,109 @@
+{
+  "family": "api-gateway",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "taskRoleArn": "arn:aws:iam::811104757854:role/LabRole",
+  "executionRoleArn": "arn:aws:iam::811104757854:role/LabRole",
+  "containerDefinitions": [
+    {
+      "name": "api-gateway",
+      "image": "811104757854.dkr.ecr.us-east-1.amazonaws.com/api-gateway:latest",
+      "cpu": 0,
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 3000,
+          "hostPort": 3000,
+          "protocol": "tcp",
+          "appProtocol": "http",
+          "name": "api-gateway-3000-tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "API_PORT",
+          "value": "3000"
+        },
+        {
+          "name": "NODE_ENV",
+          "value": "production"
+        },
+        {
+          "name": "GATEWAY_TIMEOUT_MS",
+          "value": "8000"
+        },
+        {
+          "name": "FRONTEND_URL",
+          "value": "http://obligatorio-frontend-deploy.s3-website-us-east-1.amazonaws.com"
+        },
+        {
+          "name": "USER_SERVICE_URL",
+          "value": "http://172.31.69.99:3001"
+        },
+        {
+          "name": "USER_SERVICE_ADMIN_URL",
+          "value": "http://172.31.74.172:3001"
+        },
+        {
+          "name": "ACCOUNT_SERVICE_URL",
+          "value": "http://172.31.73.114:3002"
+        },
+        {
+          "name": "ACCOUNT_SERVICE_ADMIN_URL",
+          "value": "http://172.31.27.165:3002"
+        },
+        {
+          "name": "OPPORTUNITY_SERVICE_URL",
+          "value": "http://172.31.64.25:3003"
+        },
+        {
+          "name": "OPPORTUNITY_SERVICE_ADMIN_URL",
+          "value": "http://172.31.78.20:3003"
+        },
+        {
+          "name": "NOTIFICATION_SERVICE_URL",
+          "value": "http://172.31.20.24:3005"
+        },
+        {
+          "name": "AUDIT_SERVICE_URL",
+          "value": "http://172.31.64.178:3004"
+        },
+        {
+          "name": "NEW_RELIC_APP_NAME",
+          "value": "api-gateway-prod"
+        },
+        {
+          "name": "NEW_RELIC_LICENSE_KEY",
+          "value": "547ac9e1f1928bdeba3cc4b71a427d35FFFFNRAL"
+        },
+        {
+          "name": "NEW_RELIC_LOG_LEVEL",
+          "value": "info"
+        }
+      ],
+      "environmentFiles": [],
+      "mountPoints": [],
+      "volumesFrom": [],
+      "ulimits": [],
+      "systemControls": [],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/api-gateway",
+          "awslogs-create-group": "true",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "ecs"
+        },
+        "secretOptions": []
+      }
+    }
+  ],
+  "placementConstraints": [],
+  "runtimePlatform": {
+    "cpuArchitecture": "X86_64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "volumes": []
+}

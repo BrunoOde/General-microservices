@@ -1,0 +1,14 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Principal": {"Service": "sns.amazonaws.com"},
+    "Action": "SQS:SendMessage",
+    "Resource": "arn:aws:sqs:us-east-1:811104757854:user-updates-account-service",
+    "Condition": {
+      "ArnEquals": {
+        "aws:SourceArn": "arn:aws:sns:us-east-1:811104757854:user-updates-topic"
+      }
+    }
+  }]
+}

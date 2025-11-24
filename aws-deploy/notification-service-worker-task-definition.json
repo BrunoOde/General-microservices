@@ -1,0 +1,104 @@
+{
+  "family": "notification-service-worker",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "taskRoleArn": "arn:aws:iam::811104757854:role/LabRole",
+  "executionRoleArn": "arn:aws:iam::811104757854:role/LabRole",
+  "containerDefinitions": [
+    {
+      "name": "notification-service-worker",
+      "image": "811104757854.dkr.ecr.us-east-1.amazonaws.com/notification-service-worker:latest",
+      "cpu": 0,
+      "essential": true,
+      "environment": [
+        {
+          "name": "NODE_ENV",
+          "value": "production"
+        },
+        {
+          "name": "DB_HOST",
+          "value": "notification-db.cdequc0gepxd.us-east-1.rds.amazonaws.com"
+        },
+        {
+          "name": "DB_PORT",
+          "value": "3306"
+        },
+        {
+          "name": "DB_NAME",
+          "value": "notification_service_db"
+        },
+        {
+          "name": "DB_USER",
+          "value": "root"
+        },
+        {
+          "name": "DB_PASSWORD",
+          "value": "password"
+        },
+        {
+          "name": "JWT_SECRET",
+          "value": "jotadobleuvete1234567890123456XX"
+        },
+        {
+          "name": "EMAIL_USER",
+          "value": "ortsap2025@gmail.com"
+        },
+        {
+          "name": "EMAIL_PASS",
+          "value": "ootzuajhuatmnrkn"
+        },
+        {
+          "name": "AWS_REGION",
+          "value": "us-east-1"
+        },
+        {
+          "name": "SQS_QUEUE_URL",
+          "value": "https://sqs.us-east-1.amazonaws.com/811104757854/opportunity-final-stage-notifications-queue"
+        },
+        {
+          "name": "QUEUE_POLL_INTERVAL",
+          "value": "5000"
+        },
+        {
+          "name": "SKIP_DB_SYNC",
+          "value": "true"
+        },
+        {
+          "name": "NEW_RELIC_APP_NAME",
+          "value": "notification-service-worker-prod"
+        },
+        {
+          "name": "NEW_RELIC_LICENSE_KEY",
+          "value": "547ac9e1f1928bdeba3cc4b71a427d35FFFFNRAL"
+        },
+        {
+          "name": "NEW_RELIC_LOG_LEVEL",
+          "value": "info"
+        }
+      ],
+      "environmentFiles": [],
+      "mountPoints": [],
+      "volumesFrom": [],
+      "ulimits": [],
+      "systemControls": [],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/notification-service-worker",
+          "awslogs-create-group": "true",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "ecs"
+        },
+        "secretOptions": []
+      }
+    }
+  ],
+  "placementConstraints": [],
+  "runtimePlatform": {
+    "cpuArchitecture": "X86_64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "volumes": []
+}

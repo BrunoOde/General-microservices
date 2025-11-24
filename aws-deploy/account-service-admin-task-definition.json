@@ -1,0 +1,101 @@
+{
+  "family": "account-service-admin",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "taskRoleArn": "arn:aws:iam::811104757854:role/LabRole",
+  "executionRoleArn": "arn:aws:iam::811104757854:role/LabRole",
+  "containerDefinitions": [
+    {
+      "name": "account-service-admin",
+      "image": "811104757854.dkr.ecr.us-east-1.amazonaws.com/account-service-admin:latest",
+      "cpu": 0,
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 3002,
+          "hostPort": 3002,
+          "protocol": "tcp",
+          "appProtocol": "http",
+          "name": "account-service-admin-3002-tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "API_PORT",
+          "value": "3002"
+        },
+        {
+          "name": "NODE_ENV",
+          "value": "production"
+        },
+        {
+          "name": "DB_HOST",
+          "value": "account-db.cdequc0gepxd.us-east-1.rds.amazonaws.com"
+        },
+        {
+          "name": "DB_PORT",
+          "value": "3306"
+        },
+        {
+          "name": "DB_NAME",
+          "value": "account_service_db"
+        },
+        {
+          "name": "DB_USER",
+          "value": "root"
+        },
+        {
+          "name": "DB_PASSWORD",
+          "value": "password"
+        },
+        {
+          "name": "JWT_SECRET",
+          "value": "jotadobleuvete1234567890123456XX"
+        },
+        {
+          "name": "AWS_REGION",
+          "value": "us-east-1"
+        },
+        {
+          "name": "SKIP_DB_SYNC",
+          "value": "true"
+        },
+        {
+          "name": "NEW_RELIC_APP_NAME",
+          "value": "account-service-admin-prod"
+        },
+        {
+          "name": "NEW_RELIC_LICENSE_KEY",
+          "value": "547ac9e1f1928bdeba3cc4b71a427d35FFFFNRAL"
+        },
+        {
+          "name": "NEW_RELIC_LOG_LEVEL",
+          "value": "info"
+        }
+      ],
+      "environmentFiles": [],
+      "mountPoints": [],
+      "volumesFrom": [],
+      "ulimits": [],
+      "systemControls": [],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/account-service-admin",
+          "awslogs-create-group": "true",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "ecs"
+        },
+        "secretOptions": []
+      }
+    }
+  ],
+  "placementConstraints": [],
+  "runtimePlatform": {
+    "cpuArchitecture": "X86_64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "volumes": []
+}

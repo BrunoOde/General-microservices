@@ -1,0 +1,90 @@
+{
+  "family": "audit-service",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "taskRoleArn": "arn:aws:iam::811104757854:role/LabRole",
+  "executionRoleArn": "arn:aws:iam::811104757854:role/LabRole",
+  "containerDefinitions": [
+    {
+      "name": "audit-service",
+      "image": "811104757854.dkr.ecr.us-east-1.amazonaws.com/audit-service:latest",
+      "cpu": 0,
+      "essential": true,
+      "entryPoint": ["dotnet", "AuditService.dll"],
+      "portMappings": [
+        {
+          "containerPort": 3004,
+          "hostPort": 3004,
+          "protocol": "tcp",
+          "appProtocol": "http",
+          "name": "audit-service-3004-tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "ASPNETCORE_ENVIRONMENT",
+          "value": "Production"
+        },
+        {
+          "name": "ConnectionStrings__DefaultConnection",
+          "value": "Host=audit-db.cdequc0gepxd.us-east-1.rds.amazonaws.com;Port=5432;Database=audit_service_db;Username=postgres;Password=password"
+        },
+        {
+          "name": "Jwt__Secret",
+          "value": "jotadobleuvete1234567890123456XX"
+        },
+        {
+          "name": "Jwt__Issuer",
+          "value": "audit-service"
+        },
+        {
+          "name": "Jwt__Audience",
+          "value": "microservices"
+        },
+        {
+          "name": "AWS__Region",
+          "value": "us-east-1"
+        },
+        {
+          "name": "AWS__SQS__AuditEventsQueueUrl",
+          "value": "https://sqs.us-east-1.amazonaws.com/811104757854/audit-events-queue"
+        },
+        {
+          "name": "NEW_RELIC_APP_NAME",
+          "value": "audit-service-prod"
+        },
+        {
+          "name": "NEW_RELIC_LICENSE_KEY",
+          "value": "547ac9e1f1928bdeba3cc4b71a427d35FFFFNRAL"
+        },
+        {
+          "name": "NEW_RELIC_LOG_LEVEL",
+          "value": "info"
+        }
+      ],
+      "environmentFiles": [],
+      "mountPoints": [],
+      "volumesFrom": [],
+      "ulimits": [],
+      "systemControls": [],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/audit-service",
+          "awslogs-create-group": "true",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "ecs"
+        },
+        "secretOptions": []
+      }
+    }
+  ],
+  "placementConstraints": [],
+  "runtimePlatform": {
+    "cpuArchitecture": "X86_64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "volumes": []
+}

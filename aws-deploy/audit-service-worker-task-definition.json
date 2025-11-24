@@ -1,0 +1,97 @@
+{
+  "family": "audit-service-worker",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "taskRoleArn": "arn:aws:iam::811104757854:role/LabRole",
+  "executionRoleArn": "arn:aws:iam::811104757854:role/LabRole",
+  "containerDefinitions": [
+    {
+      "name": "audit-service-worker",
+      "image": "811104757854.dkr.ecr.us-east-1.amazonaws.com/audit-service-worker:latest",
+      "cpu": 0,
+      "essential": true,
+      "command": ["dotnet", "AuditService.dll", "--worker"],
+      "environment": [
+        {
+          "name": "ASPNETCORE_ENVIRONMENT",
+          "value": "Production"
+        },
+        {
+          "name": "ConnectionStrings__DefaultConnection",
+          "value": "Host=audit-db.cdequc0gepxd.us-east-1.rds.amazonaws.com;Port=5432;Database=audit_service_db;Username=postgres;Password=password"
+        },
+        {
+          "name": "Jwt__Secret",
+          "value": "jotadobleuvete1234567890123456XX"
+        },
+        {
+          "name": "Jwt__Issuer",
+          "value": "audit-service"
+        },
+        {
+          "name": "Jwt__Audience",
+          "value": "microservices"
+        },
+        {
+          "name": "AWS__Region",
+          "value": "us-east-1"
+        },
+        {
+          "name": "AWS__EndpointUrl",
+          "value": ""
+        },
+        {
+          "name": "AWS__AccessKeyId",
+          "value": ""
+        },
+        {
+          "name": "AWS__SecretAccessKey",
+          "value": ""
+        },
+        {
+          "name": "AWS__QueueUrl",
+          "value": "https://sqs.us-east-1.amazonaws.com/811104757854/audit-events-queue"
+        },
+        {
+          "name": "AuditSettings__PollIntervalMs",
+          "value": "5000"
+        },
+        {
+          "name": "NEW_RELIC_APP_NAME",
+          "value": "audit-service-worker-prod"
+        },
+        {
+          "name": "NEW_RELIC_LICENSE_KEY",
+          "value": "547ac9e1f1928bdeba3cc4b71a427d35FFFFNRAL"
+        },
+        {
+          "name": "NEW_RELIC_LOG_LEVEL",
+          "value": "info"
+        }
+      ],
+      "environmentFiles": [],
+      "mountPoints": [],
+      "volumesFrom": [],
+      "ulimits": [],
+      "systemControls": [],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/audit-service-worker",
+          "awslogs-create-group": "true",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "ecs"
+        },
+        "secretOptions": []
+      }
+    }
+  ],
+  "placementConstraints": [],
+  "runtimePlatform": {
+    "cpuArchitecture": "X86_64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "volumes": []
+}
